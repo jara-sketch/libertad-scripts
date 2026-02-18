@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07070F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scripts LSF">
+<title>Scripts IA · Libertad SF</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070F;
+    --surface: #0F0F1E;
+    --surface2: #161628;
+    --accent: #FF5E1A;
+    --accent2: #FFB800;
+    --accent3: #00E5C8;
+    --text: #F0EEF8;
+    --muted: #8B89A0;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(255,94,26,0.25);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow-x:hidden; }
+  body {
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+  .bg-mesh {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 10%,rgba(255,94,26,.08) 0%,transparent 60%),
+      radial-gradient(ellipse 40% 40% at 10% 90%,rgba(0,229,200,.06) 0%,transparent 60%),
+      radial-gradient(ellipse 50% 60% at 50% 50%,rgba(255,184,0,.03) 0%,transparent 70%);
+  }
+  header {
+    position:relative; z-index:10;
+    padding:20px 20px 0;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo-icon {
+    width:36px; height:36px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    box-shadow:0 0 20px var(--glow);
+  }
+  .logo-text { font-family:'Syne',sans-serif; font-weight:800; font-size:15px; letter-spacing:.05em; line-height:1.1; }
+  .logo-sub  { font-size:10px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; }
+  .date-badge {
+    font-size:11px; color:var(--muted);
+    background:var(--surface); border:1px solid var(--border);
+    padding:5px 10px; border-radius:20px;
+    font-family:'Syne',sans-serif; letter-spacing:.05em;
+  }
+  main {
+    position:relative; z-index:5;
+    padding:20px 16px 60px;
+    max-width:500px; margin:0 auto;
+  }
+  .panel {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:20px; margin-bottom:14px;
+  }
+  .panel-title {
+    font-family:'Syne',sans-serif; font-weight:700;
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel-title::before { content:''; width:3px; height:14px; background:var(--accent); border-radius:2px; }
+  .product-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+  .product-btn {
+    background:var(--surface2); border:1.5px solid var(--border);
+    border-radius:12px; padding:13px 8px;
+    cursor:pointer; text-align:center;
+    color:var(--muted); font-family:'DM Sans',sans-serif;
+    font-size:12px; font-weight:500; line-height:1.3;
+    transition:all .18s; -webkit-appearance:none;
+  }
+  .product-btn .p-icon { font-size:20px; display:block; margin-bottom:5px; }
+  .product-btn.active {
+    border-color:var(--accent); color:var(--text);
+    background:rgba(255,94,26,.1);
+    box-shadow:0 0 14px rgba(255,94,26,.15);
+  }
+  .input-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+  .input-group label {
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:6px; display:block;
+    font-family:'Syne',sans-serif; font-weight:600;
+  }
+  .input-group input,
+  .input-group select {
+    width:100%; background:var(--surface2);
+    border:1.5px solid var(--border); border-radius:10px;
+    padding:10px 12px; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; -webkit-appearance:none; appearance:none;
+    transition:border-color .2s;
+  }
+  .input-group input:focus,
+  .input-group select:focus { border-color:var(--accent); }
+  .input-group select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B89A0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; }
+  .tone-pills { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px; }
+  .tone-pill {
+    padding:7px 13px; border-radius:20px;
+    background:var(--surface2); border:1.5px solid var(--border);
+    font-size:12px; color:var(--muted);
+    cursor:pointer; transition:all .18s;
+    font-family:'DM Sans',sans-serif; font-weight:500;
+    user-select:none;
+  }
+  .tone-pill.active {
+    background:rgba(255,184,0,.1);
+    border-color:var(--accent2); color:var(--accent2);
+  }
+  .btn-generate {
+    width:100%; padding:15px;
+    background:linear-gradient(135deg,var(--accent) 0%,#FF8C00 100%);
+    border:none; border-radius:14px;
+    color:#fff; font-family:'Syne',sans-serif;
+    font-weight:700; font-size:15px; letter-spacing:.05em;
+    cursor:pointer; transition:all .2s;
+    box-shadow:0 4px 24px rgba(255,94,26,.35);
+    -webkit-appearance:none;
+  }
+  .btn-generate:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
+  .btn-generate:not(:disabled):active { transform:scale(.98); }
+  .error-box {
+    display:none; margin-top:12px;
+    background:rgba(255,60,60,.08); border:1px solid rgba(255,60,60,.25);
+    border-radius:12px; padding:12px 16px;
+    font-size:13px; color:#ff8080; line-height:1.6;
+  }
+  /* API KEY */
+  .api-section {
+    background:rgba(0,229,200,.06); border:1px solid rgba(0,229,200,.2);
+    border-radius:14px; padding:16px; margin-bottom:16px;
+  }
+  .api-section p { font-size:12.5px; color:rgba(0,229,200,.85); line-height:1.65; margin-bottom:12px; }
+  .api-section strong { color:var(--accent3); }
+  .api-input-row { display:flex; gap:8px; }
+  .api-input-row input {
+    flex:1; background:var(--surface2);
+    border:1.5px solid rgba(0,229,200,.2); border-radius:9px;
+    padding:10px 12px; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:12px;
+    outline:none;
+  }
+  .api-input-row input:focus { border-color:var(--accent3); }
+  .btn-save-key {
+    background:rgba(0,229,200,.12); border:1px solid rgba(0,229,200,.25);
+    border-radius:9px; color:var(--accent3);
+    font-size:12px; font-family:'Syne',sans-serif; font-weight:700;
+    padding:10px 14px; cursor:pointer; white-space:nowrap;
+    -webkit-appearance:none;
+  }
+  /* LOADING */
+  .loading-area { text-align:center; padding:36px 20px; display:none; }
+  .loader {
+    width:42px; height:42px;
+    border:3px solid var(--border); border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    margin:0 auto 14px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-text { font-family:'Syne',sans-serif; font-size:13px; color:var(--muted); letter-spacing:.08em; }
+  /* SCRIPTS */
+  .scripts-area { display:none; }
+  .scripts-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:12px; padding:0 2px;
+  }
+  .scripts-label {
+    font-family:'Syne',sans-serif; font-size:11px;
+    letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent3); font-weight:700;
+    display:flex; align-items:center; gap:7px;
+  }
+  .scripts-label .dot {
+    width:6px; height:6px; background:var(--accent3);
+    border-radius:50%; animation:pulse 1.5s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+  .btn-regen {
+    background:none; border:1px solid var(--border);
+    border-radius:8px; color:var(--muted);
+    font-size:11px; font-family:'Syne',sans-serif;
+    letter-spacing:.08em; padding:5px 10px; cursor:pointer;
+  }
+  .script-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:18px; margin-bottom:12px;
+    position:relative; overflow:hidden;
+    animation:slideUp .4s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .script-card:nth-child(1) { animation-delay:.05s; }
+  .script-card:nth-child(2) { animation-delay:.12s; }
+  .script-card:nth-child(3) { animation-delay:.19s; }
+  .script-card::before {
+    content:''; position:absolute;
+    top:0; left:0; right:0; height:2px;
+  }
+  .script-card.c0::before { background:linear-gradient(90deg,#FF5E1A,transparent); }
+  .script-card.c1::before { background:linear-gradient(90deg,#FFB800,transparent); }
+  .script-card.c2::before { background:linear-gradient(90deg,#00E5C8,transparent); }
+  .script-num {
+    font-family:'Syne',sans-serif; font-weight:800;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    margin-bottom:8px; display:flex; align-items:center; gap:6px;
+  }
+  .script-card.c0 .script-num { color:#FF5E1A; }
+  .script-card.c1 .script-num { color:#FFB800; }
+  .script-card.c2 .script-num { color:#00E5C8; }
+  .script-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:var(--text); margin-bottom:10px; }
+  .script-body { font-size:13.5px; line-height:1.75; color:rgba(240,238,248,.82); white-space:pre-wrap; }
+  .script-footer { display:flex; justify-content:flex-end; margin-top:14px; }
+  .btn-copy {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; color:var(--muted);
+    font-size:12px; font-family:'DM Sans',sans-serif;
+    padding:6px 12px; cursor:pointer; transition:all .18s;
+    -webkit-appearance:none;
+  }
+  .btn-copy.copied { color:var(--accent3); border-color:var(--accent3); background:rgba(0,229,200,.08); }
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">SCRIPTS IA</div>
+      <div class="logo-sub">Libertad SF</div>
+    </div>
+  </div>
+  <div class="date-badge" id="dateBadge"></div>
+</header>
+
+<main>
+
+  <!-- API KEY -->
+  <div class="api-section" id="apiSection">
+    <p><strong>Configuración inicial:</strong> Ingresa tu API Key de Anthropic para activar la generación de guiones. Se guarda solo en este dispositivo y no se comparte con nadie.</p>
+    <div class="api-input-row">
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-...">
+      <button class="btn-save-key" onclick="saveApiKey()">Guardar</button>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+    <div class="panel-title">Producto a comercializar</div>
+    <div class="product-grid">
+      <button class="product-btn" data-v="crédito personal" onclick="selProd(this)"><span class="p-icon">💳</span>Crédito Personal</button>
+      <button class="product-btn" data-v="crédito nómina" onclick="selProd(this)"><span class="p-icon">🏦</span>Crédito Nómina</button>
+      <button class="product-btn" data-v="crédito grupal solidario" onclick="selProd(this)"><span class="p-icon">🤝</span>Crédito Grupal</button>
+      <button class="product-btn" data-v="consolidación de deudas" onclick="selProd(this)"><span class="p-icon">🔄</span>Consolidación</button>
+      <button class="product-btn" data-v="cuenta de ahorro" onclick="selProd(this)"><span class="p-icon">🐖</span>Ahorro</button>
+      <button class="product-btn" data-v="microseguro de vida" onclick="selProd(this)"><span class="p-icon">🛡️</span>Microseguro</button>
+    </div>
+
+    <div class="panel-title">Perfil del ejecutivo</div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Tu edad</label>
+        <input type="number" id="execAge" placeholder="Ej. 32" min="18" max="65">
+      </div>
+      <div class="input-group">
+        <label>Segmento</label>
+        <select id="segment">
+          <option value="general">General</option>
+          <option value="adultos mayores">Adultos mayores</option>
+          <option value="jóvenes (18-30)">Jóvenes 18-30</option>
+          <option value="emprendedores">Emprendedores</option>
+          <option value="amas de casa">Amas de casa</option>
+          <option value="trabajadores formales">Trabajadores formales</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-title">Tono de los guiones</div>
+    <div class="tone-pills">
+      <div class="tone-pill" data-v="empático y cálido" onclick="selTone(this)">Empático</div>
+      <div class="tone-pill" data-v="profesional y confiable" onclick="selTone(this)">Profesional</div>
+      <div class="tone-pill" data-v="energético y motivador" onclick="selTone(this)">Energético</div>
+      <div class="tone-pill" data-v="cercano y amigable" onclick="selTone(this)">Amigable</div>
+      <div class="tone-pill" data-v="directo y persuasivo" onclick="selTone(this)">Directo</div>
+      <div class="tone-pill" data-v="consultivo y experto" onclick="selTone(this)">Consultivo</div>
+    </div>
+
+    <button class="btn-generate" id="genBtn" onclick="generate()">⚡ Generar 3 Guiones del Día</button>
+    <div class="error-box" id="errBox"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-area" id="loadArea">
+    <div class="loader"></div>
+    <div class="loading-text" id="loadTxt">Generando guiones personalizados</div>
+  </div>
+
+  <!-- SCRIPTS OUTPUT -->
+  <div class="scripts-area" id="scriptsArea">
+    <div class="scripts-header">
+      <div class="scripts-label"><div class="dot"></div>Guiones del día</div>
+      <button class="btn-regen" onclick="generate()">↻ Nuevos</button>
+    </div>
+    <div id="scriptsContainer"></div>
+  </div>
+
+</main>
+
+<script>
+  // Date
+  const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const NOW = new Date();
+  document.getElementById('dateBadge').textContent = `${NOW.getDate()} ${MONTHS[NOW.getMonth()]} ${NOW.getFullYear()}`;
+  const TODAY_ISO = `${NOW.getDate()}/${NOW.getMonth()+1}/${NOW.getFullYear()}`;
+
+  // State
+  let prod = '', tone = '';
+  let apiKey = localStorage.getItem('lsf_key') || '';
+  if (apiKey) document.getElementById('apiSection').style.display = 'none';
+
+  function saveApiKey() {
+    const v = document.getElementById('apiKeyInput').value.trim();
+    if (!v.startsWith('sk-ant')) { alert('Ingresa una API Key válida (comienza con sk-ant)'); return; }
+    apiKey = v;
+    localStorage.setItem('lsf_key', apiKey);
+    document.getElementById('apiSection').style.display = 'none';
+  }
+
+  function selProd(btn) {
+    document.querySelectorAll('.product-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    prod = btn.dataset.v;
+  }
+
+  function selTone(pill) {
+    document.querySelectorAll('.tone-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    tone = pill.dataset.v;
+  }
+
+  // Loading dots animation
+  let dotsIv = null;
+  function startDots() {
+    let n = 0;
+    dotsIv = setInterval(() => {
+      n = (n + 1) % 4;
+      document.getElementById('loadTxt').textContent = 'Generando guiones personalizados' + '.'.repeat(n);
+    }, 420);
+  }
+  function stopDots() { clearInterval(dotsIv); }
+
+  async function generate() {
+    const errBox = document.getElementById('errBox');
+    errBox.style.display = 'none';
+    if (!apiKey) { errBox.textContent = 'Ingresa tu API Key primero.'; errBox.style.display = 'block'; return; }
+    if (!prod)   { errBox.textContent = 'Selecciona el producto a comercializar.'; errBox.style.display = 'block'; return; }
+    if (!tone)   { errBox.textContent = 'Elige el tono para tus guiones.'; errBox.style.display = 'block'; return; }
+
+    const age = document.getElementById('execAge').value;
+    const seg = document.getElementById('segment').value;
+    const execCtx = age ? `El ejecutivo tiene ${age} años de edad.` : '';
+
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('loadArea').style.display = 'block';
+    document.getElementById('scriptsArea').style.display = 'none';
+    document.getElementById('scriptsContainer').innerHTML = '';
+    startDots();
+
+    const prompt = `Eres un coach experto en ventas telefónicas para instituciones financieras en México, especializado en sofipas y sofomes.
+Hoy es ${TODAY_ISO}.
+
+Genera exactamente 3 guiones de venta completamente diferentes entre sí para un ejecutivo de colocación de crédito en un Centro de Contacto (call center) de Libertad Servicios Financieros, una SOFIPO legalmente autorizada por la CNBV en México.
+
+Datos:
+- Producto: ${prod}
+- Tono: ${tone}
+- Segmento de prospectos: ${seg}
+- ${execCtx}
+- Canal: llamada telefónica
+- Fecha: ${TODAY_ISO}
+
+INSTRUCCIONES:
+1. Título creativo y corto para cada guión.
+2. Saludo diferente y personalizado en cada uno.
+3. Manejo de al menos una objeción común.
+4. Lenguaje mexicano natural, sin anglicismos.
+5. Menciona brevemente el respaldo CNBV/SOFIPO.
+6. Entre 120 y 180 palabras por guión.
+7. Los tres completamente distintos en estructura y cierre.
+8. Sin markdown ni asteriscos. Solo texto plano.
+
+Responde ÚNICAMENTE con este JSON (sin texto extra):
+{"scripts":[{"title":"Título 1","body":"Texto..."},{"title":"Título 2","body":"Texto..."},{"title":"Título 3","body":"Texto..."}]}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-allow-browser': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-opus-4-6',
+          max_tokens: 2000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Error ${res.status}`);
+      }
+
+      const data = await res.json();
+      const raw = (data.content || []).map(b => b.text || '').join('').replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(raw);
+      renderScripts(parsed.scripts);
+
+    } catch(e) {
+      errBox.textContent = `Error: ${e.message}`;
+      errBox.style.display = 'block';
+    } finally {
+      stopDots();
+      document.getElementById('genBtn').disabled = false;
+      document.getElementById('loadArea').style.display = 'none';
+    }
+  }
+
+  const NUMS  = ['01','02','03'];
+  const ROLES = ['Apertura','Desarrollo','Cierre'];
+
+  function renderScripts(scripts) {
+    const c = document.getElementById('scriptsContainer');
+    c.innerHTML = '';
+    c._data = scripts;
+    scripts.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = `script-card c${i}`;
+      card.innerHTML = `
+        <div class="script-num">${NUMS[i]} · ${ROLES[i]}</div>
+        <div class="script-title">${s.title}</div>
+        <div class="script-body">${s.body}</div>
+        <div class="script-footer">
+          <button class="btn-copy" id="copy${i}" onclick="copyScript(${i})">📋 Copiar</button>
+        </div>`;
+      c.appendChild(card);
+    });
+    const area = document.getElementById('scriptsArea');
+    area.style.display = 'block';
+    area.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function copyScript(i) {
+    const data = document.getElementById('scriptsContainer')._data;
+    if (!data) return;
+    const txt = `${data[i].title}\n\n${data[i].body}`;
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById('copy'+i);
+      btn.textContent = '✓ Copiado';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '📋 Copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
